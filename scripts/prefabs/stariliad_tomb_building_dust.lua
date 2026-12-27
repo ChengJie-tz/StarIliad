@@ -1,6 +1,8 @@
 local ANIM_SMOKE_TEXTURE = "fx/animsmoke.tex"
 
 local REVEAL_SHADER = "shaders/vfx_particle_reveal.ksh"
+local REVEAL_WITHLIGHT_SHADER = "shaders/vfx_particle_reveal_withlight.ksh"
+
 
 local COLOUR_ENVELOPE_NAME_GREY = "stariliad_tomb_building_dust_grey_colourenvelope"
 
@@ -9,7 +11,10 @@ local SCALE_ENVELOPE_NAME = "stariliad_tomb_building_dust_scaleenvelope"
 local assets =
 {
     Asset("IMAGE", ANIM_SMOKE_TEXTURE),
+    -- Asset("SHADER", DEFAULT_SHADER),
+    -- Asset("SHADER", ADD_SHADER),
     Asset("SHADER", REVEAL_SHADER),
+    Asset("SHADER", REVEAL_WITHLIGHT_SHADER),
 }
 
 --------------------------------------------------------------------------
@@ -91,13 +96,14 @@ local function client_one_fn()
     local effect = inst.entity:AddVFXEffect()
     effect:InitEmitters(1)
 
-    effect:SetRenderResources(0, ANIM_SMOKE_TEXTURE, REVEAL_SHADER)
+    effect:SetRenderResources(0, ANIM_SMOKE_TEXTURE, REVEAL_WITHLIGHT_SHADER)
     effect:SetColourEnvelope(0, COLOUR_ENVELOPE_NAME_GREY)
     effect:SetMaxNumParticles(0, 1)
     effect:SetRotationStatus(0, true)
     effect:SetMaxLifetime(0, GLOW_MAX_LIFETIME)
     effect:SetScaleEnvelope(0, SCALE_ENVELOPE_NAME)
-    effect:SetBlendMode(0, BLENDMODE.AlphaBlended)
+    -- effect:SetBlendMode(0, BLENDMODE.AlphaBlended)
+    effect:SetBlendMode(0, StarIliadDebug.blend or BLENDMODE.AlphaBlended)
     -- effect:SetSortOrder(0, 1)
     -- effect:SetSortOffset(0, 1)
     effect:SetRadius(0, 3) --only needed on a single emitter
@@ -195,6 +201,14 @@ local function small_fn()
     return inst
 end
 
+-- ThePlayer:SpawnChild("stariliad_tomb_building_dust_small")
+-- StarIliadDebug.blend = BLENDMODE.Disabled
+-- StarIliadDebug.blend = BLENDMODE.AlphaBlended
+-- StarIliadDebug.blend = BLENDMODE.Additive
+-- StarIliadDebug.blend = BLENDMODE.Premultiplied
+-- StarIliadDebug.blend = BLENDMODE.InverseAlpha
+-- StarIliadDebug.blend = BLENDMODE.AlphaAdditive
+-- StarIliadDebug.blend = BLENDMODE.VFXTest
 return Prefab("stariliad_tomb_building_dust_small_client_one", client_one_fn, assets),
     Prefab("stariliad_tomb_building_dust_client_carrier", client_carrier_fn),
     Prefab("stariliad_tomb_building_dust_small", small_fn)

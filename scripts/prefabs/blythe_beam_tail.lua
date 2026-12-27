@@ -201,9 +201,11 @@ return MakeTail("blythe_beam_tail_yellow", ARROW_YELLOW_COLOUR_ENVELOPE_NAME, Cr
     MakeTail("blythe_beam_tail_purple", ARROW_PURPLE_COLOUR_ENVELOPE_NAME, CreateSphereEmitter(.1)),
     MakeTail("blythe_beam_tail_green", ARROW_GREEN_COLOUR_ENVELOPE_NAME, CreateSphereEmitter(.1)),
     MakeTail("blythe_beam_tail_red", ARROW_RED_COLOUR_ENVELOPE_NAME, CreateSphereEmitter(.1)),
+    MakeTail("blythe_beam_tail_blue", ARROW_BLUE_COLOUR_ENVELOPE_NAME, CreateSphereEmitter(.1)),
     MakeTail("blythe_beam_tail_large_yellow", ARROW_YELLOW_COLOUR_ENVELOPE_NAME, CreateSphereEmitter(.2), 0),
     MakeTail("blythe_beam_tail_large_purple", ARROW_PURPLE_COLOUR_ENVELOPE_NAME, CreateSphereEmitter(.2), 0),
     MakeTail("blythe_beam_tail_large_green", ARROW_GREEN_COLOUR_ENVELOPE_NAME, CreateSphereEmitter(.2), 0),
     MakeTail("blythe_beam_tail_large_red", ARROW_RED_COLOUR_ENVELOPE_NAME, CreateSphereEmitter(.2), 0),
+    MakeTail("blythe_beam_tail_large_blue", ARROW_BLUE_COLOUR_ENVELOPE_NAME, CreateSphereEmitter(.2), 0),
     MakeTail("blythe_dodge_tail_blue", ARROW_BLUE_COLOUR_ENVELOPE_NAME,
         StarIliadMath.CreateCylinderEmitter(0.1, 0.3, 0.3, 1.8), 0, 1.5)

@@ -6,7 +6,8 @@ local assets =
 
 SetSharedLootTable("stariliad_necrons_scarab",
     {
-        { 'monstermeat', 1.0 },
+        { "stariliad_necrons_iron",        1.0 },
+        { "stariliad_necrons_crystal_inv", 0.25 },
     }
 )
 

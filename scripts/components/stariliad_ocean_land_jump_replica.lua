@@ -21,6 +21,7 @@ local StarIliadOceanLandJump = Class(function(self, inst)
 
             if self.back_fx == nil then
                 self.back_fx = inst:SpawnChild("float_fx_back")
+                self.back_fx.AnimState:SetSortOrder(ANIM_SORT_ORDER.OCEAN_BOAT)
                 self.back_fx.Transform:SetPosition(0, vert_offset, 0)
                 self.back_fx.AnimState:PlayAnimation("idle_back_med", true)
             end

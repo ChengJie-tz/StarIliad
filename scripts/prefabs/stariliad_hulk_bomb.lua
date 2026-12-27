@@ -24,6 +24,15 @@ local function OnLightDataDirty(inst)
     end
 end
 
+local function SetDelayActive(inst, delay)
+    inst:DoTaskInTime(delay, function()
+        local cur_state = StarIliadBasic.GetCurrentStateName(inst)
+        if cur_state ~= "active" then
+            inst.sg:GoToState("active")
+        end
+    end)
+end
+
 local function placed_fn()
     local inst = CreateEntity()
 
@@ -65,23 +74,71 @@ local function placed_fn()
 
     inst:SetStateGraph("SGstariliad_hulk_bomb_placed")
 
+    inst.SetDelayActive = SetDelayActive
+
     return inst
 end
 
-local function player_placed_fn()
-    local inst = placed_fn()
+-- local function player_placed_fn()
+--     local inst = placed_fn()
 
-    inst:SetPrefabNameOverride("stariliad_hulk_bomb_placed")
+--     inst:SetPrefabNameOverride("stariliad_hulk_bomb_placed")
+
+--     if not TheWorld.ismastersim then
+--         return inst
+--     end
+
+--     inst.player_placed = true
+
+--     return inst
+-- end
+
+-------------------------------------------------------------------------------------------------
+
+local function OnProjectileHit(inst)
+    local x, _, z = inst.Transform:GetWorldPosition()
+
+    local bomb = SpawnAt("stariliad_hulk_bomb_placed", Vector3(x, 0, z))
+    bomb.sg:GoToState("land")
+
+    inst:PushEvent("bomb_landed", { bomb = bomb })
+
+    inst:Remove()
+end
+
+local function proj_fn()
+    local inst = CreateEntity()
+
+    inst.entity:AddTransform()
+    inst.entity:AddAnimState()
+    inst.entity:AddNetwork()
+
+    inst.Transform:SetTwoFaced()
+
+    MakeInventoryPhysics(inst)
+    RemovePhysicsColliders(inst)
+
+    inst.AnimState:SetBank("metal_hulk_mine")
+    inst.AnimState:SetBuild("metal_hulk_bomb")
+    inst.AnimState:PlayAnimation("spin_loop", true)
+
+    inst.entity:SetPristine()
 
     if not TheWorld.ismastersim then
         return inst
     end
 
-    inst.player_placed = true
+    inst.persists = false
+
+    inst:AddComponent("complexprojectile")
+    inst.components.complexprojectile:SetHorizontalSpeed(15)
+    inst.components.complexprojectile:SetGravity(-66)
+    inst.components.complexprojectile:SetLaunchOffset(Vector3(0, 2.5, 0))
+    inst.components.complexprojectile:SetOnHit(OnProjectileHit)
 
     return inst
 end
 
-
 return Prefab("stariliad_hulk_bomb_placed", placed_fn, assets),
-    Prefab("stariliad_hulk_bomb_player_placed", player_placed_fn, assets)
+    -- Prefab("stariliad_hulk_bomb_player_placed", player_placed_fn, assets)
+    Prefab("stariliad_hulk_bomb_projectile", proj_fn, assets)

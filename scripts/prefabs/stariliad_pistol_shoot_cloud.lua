@@ -46,4 +46,5 @@ local function MakeCloud(name, mult_colour, add_colour, lightoverride)
 end
 
 return MakeCloud("stariliad_pistol_shoot_cloud"),
-    MakeCloud("stariliad_pistol_shoot_cloud_purple", nil, { 1, 0, 1, 1 }, 1)
+    MakeCloud("stariliad_pistol_shoot_cloud_purple", nil, { 1, 0, 1, 1 }, 1),
+    MakeCloud("stariliad_pistol_shoot_cloud_green", { 0, 1, 0, 1 }, nil, 1)

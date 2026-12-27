@@ -10,6 +10,8 @@ AddStategraphPostInit("wilson_client", function(sg)
             if weapon.prefab == "blythe_blaster" then
                 local proj_data = weapon.replica.stariliad_pistol:GetProjectileData()
                 return proj_data.attack_sg
+            elseif weapon.prefab == "stariliad_electric_whip" then
+                return "stariliad_attack_electric_whip"
             end
         end
 
@@ -36,6 +38,15 @@ AddStategraphPostInit("wilson", function(sg)
         return old_rets
     end
 end)
+
+-- row fail
+-- AddStategraphPostInit("wilson", function(sg)
+--     local old_ROW_FAIL = sg.actionhandlers[ACTIONS.ROW_FAIL].deststate
+--     local old_ROW = sg.actionhandlers[ACTIONS.ROW].deststate
+--     sg.actionhandlers[ACTIONS.ROW_FAIL].deststate = function(...)
+--         return old_ROW(...)
+--     end
+-- end)
 
 
 -- castaoe
@@ -66,6 +77,24 @@ end)
 --         return old_rets
 --     end
 -- end)
+
+AddStategraphPostInit("wilson_client", function(sg)
+    local old_CASTAOE = sg.actionhandlers[ACTIONS.CASTAOE].deststate
+    sg.actionhandlers[ACTIONS.CASTAOE].deststate = function(inst, action)
+        local old_rets = old_CASTAOE(inst, action)
+        local weapon = inst.replica.combat:GetWeapon()
+        if old_rets ~= nil
+            and weapon ~= nil
+            and not (inst.replica.rider and inst.replica.rider:IsRiding()) then
+            if weapon.prefab == "stariliad_boss_ashley_sword" then
+                inst:PerformPreviewBufferedAction()
+                return
+            end
+        end
+
+        return old_rets
+    end
+end)
 
 -- locomote
 AddStategraphPostInit("wilson_client", function(sg)
@@ -836,6 +865,102 @@ AddStategraphState("wilson_client",
 
         onexit = function(inst)
             inst.SoundEmitter:KillSound("make_preview")
+        end,
+    }
+)
+
+AddStategraphState("wilson_client",
+    State {
+        name = "stariliad_attack_electric_whip",
+        tags = { "attack", "notalking", "abouttoattack" },
+
+        onenter = function(inst)
+            local combat = inst.replica.combat
+            if combat:InCooldown() then
+                inst.sg:RemoveStateTag("abouttoattack")
+                inst:ClearBufferedAction()
+                inst.sg:GoToState("idle", true)
+                return
+            end
+
+            local cooldown = combat:MinAttackPeriod()
+            if inst.sg.laststate == inst.sg.currentstate then
+                inst.sg.statemem.chained = true
+            end
+            combat:StartAttack()
+            inst.components.locomotor:Stop()
+            local equip = inst.replica.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+            local rider = inst.replica.rider
+
+            if equip ~= nil and equip:HasTag("stariliad_electric_whip") then
+                inst.AnimState:PlayAnimation("whip_pre")
+                inst.AnimState:PushAnimation("whip", false)
+                inst.sg.statemem.iswhip = true
+                -- inst.SoundEmitter:PlaySound("dontstarve/common/whip_pre", nil, nil, true)
+                -- inst.SoundEmitter:PlaySound("stariliad_sfx/prefabs/electric_whip/weapon_electricwhip_release1", nil, nil,
+                --     true)
+                inst.SoundEmitter:PlaySound("dontstarve/wilson/attack_whoosh", nil, nil, true)
+
+                if cooldown > 0 then
+                    cooldown = math.max(cooldown, 17 * FRAMES)
+                end
+            else
+                inst.sg:GoToState("idle", true)
+                return
+            end
+
+            local buffaction = inst:GetBufferedAction()
+            if buffaction ~= nil then
+                inst:PerformPreviewBufferedAction()
+
+                if buffaction.target ~= nil and buffaction.target:IsValid() then
+                    inst:FacePoint(buffaction.target:GetPosition())
+                    inst.sg.statemem.attacktarget = buffaction.target
+                    inst.sg.statemem.retarget = buffaction.target
+                end
+            end
+
+            if cooldown > 0 then
+                inst.sg:SetTimeout(cooldown)
+            end
+        end,
+
+        timeline =
+        {
+            TimeEvent(3 * FRAMES, function(inst)
+                inst.SoundEmitter:PlaySound(
+                    "stariliad_sound2/sfx/prefabs/stariliad_electric_whip/weapon_whipelec_release", nil,
+                    nil,
+                    true)
+            end),
+
+            TimeEvent(10 * FRAMES, function(inst)
+                inst:ClearBufferedAction()
+                inst.sg:RemoveStateTag("abouttoattack")
+            end),
+        },
+
+        ontimeout = function(inst)
+            inst.sg:RemoveStateTag("attack")
+            inst.sg:AddStateTag("idle")
+        end,
+
+        events =
+        {
+            EventHandler("animqueueover", function(inst)
+                if inst.AnimState:AnimDone() then
+                    inst.sg:GoToState("idle")
+                end
+            end),
+        },
+
+        onexit = function(inst)
+            if inst.sg:HasStateTag("abouttoattack") then
+                inst.replica.combat:CancelAttack()
+            end
+            if inst.sg.statemem.predictedfacing then
+                inst.Transform:ClearPredictedFacingModel()
+            end
         end,
     }
 )

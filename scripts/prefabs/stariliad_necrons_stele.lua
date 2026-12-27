@@ -5,11 +5,36 @@ local assets =
 
 local MAX_WORKLEFT = 10
 
-SetSharedLootTable("stariliad_necrons_stele",
+-- SetSharedLootTable("stariliad_necrons_stele",
+--     {
+--         { "stariliad_necrons_iron",        1.00 },
+--         { "stariliad_necrons_iron",        1.00 },
+--         { "stariliad_necrons_iron",        0.33 },
+--         { "stariliad_necrons_crystal_inv", 1.00 },
+--         { "stariliad_necrons_crystal_inv", 0.25 },
+--     }
+-- )
+
+SetSharedLootTable("stariliad_necrons_stele1",
     {
-        { "marble", 1.00 },
-        { "marble", 1.00 },
-        { "marble", 0.33 },
+        { "stariliad_necrons_iron",        1.00 },
+        { "stariliad_necrons_iron",        1.00 },
+        { "stariliad_necrons_iron",        0.33 },
+        { "stariliad_necrons_crystal_inv", 1.00 },
+        { "stariliad_necrons_crystal_inv", 1.00 },
+        { "stariliad_necrons_crystal_inv", 1.00 },
+        { "stariliad_necrons_crystal_inv", 0.25 },
+    }
+)
+
+SetSharedLootTable("stariliad_necrons_stele2",
+    {
+        { "stariliad_necrons_iron",        1.00 },
+        { "stariliad_necrons_iron",        1.00 },
+        { "stariliad_necrons_iron",        1.00 },
+        { "stariliad_necrons_iron",        0.33 },
+        { "stariliad_necrons_crystal_inv", 1.00 },
+        { "stariliad_necrons_crystal_inv", 0.25 },
     }
 )
 
@@ -122,7 +147,6 @@ local function common_fn(anim_index)
     inst:AddComponent("inspectable")
 
     inst:AddComponent("lootdropper")
-    inst.components.lootdropper:SetChanceLootTable("stariliad_necrons_stele")
 
     inst:AddComponent("workable")
     inst.components.workable:SetWorkAction(ACTIONS.MINE)
@@ -152,6 +176,9 @@ local function fn_1()
         return inst
     end
 
+    inst.components.lootdropper:SetChanceLootTable("stariliad_necrons_stele1")
+
+
     return inst
 end
 
@@ -161,6 +188,9 @@ local function fn_2()
     if not TheWorld.ismastersim then
         return inst
     end
+
+    inst.components.lootdropper:SetChanceLootTable("stariliad_necrons_stele2")
+
 
     return inst
 end

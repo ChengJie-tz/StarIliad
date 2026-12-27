@@ -7,9 +7,9 @@ local MAX_WORKLEFT = 10
 
 SetSharedLootTable("stariliad_necrons_crystal",
     {
-        { "marble", 1.00 },
-        { "marble", 1.00 },
-        { "marble", 0.33 },
+        { "stariliad_necrons_crystal_inv", 1.00 },
+        { "stariliad_necrons_crystal_inv", 1.00 },
+        { "stariliad_necrons_crystal_inv", 0.33 },
     }
 )
 

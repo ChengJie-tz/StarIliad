@@ -2,6 +2,68 @@ local assets = {
     Asset("ANIM", "anim/blythe.zip"),
 }
 
+local function ClientFn()
+    local inst = CreateEntity()
+    --[[Non-networked entity]]
+    inst.entity:SetCanSleep(false)
+    inst.persists = false
+
+    inst:AddTag("FX")
+    inst:AddTag("NOCLICK")
+
+    inst.entity:AddTransform()
+    inst.entity:AddAnimState()
+
+    MakeCharacterPhysics(inst, 75, .5)
+    RemovePhysicsColliders(inst)
+
+    inst.Transform:SetFourFaced()
+
+    inst.AnimState:SetBank("wilson")
+    inst.AnimState:SetBuild("blythe")
+    inst.AnimState:PlayAnimation("idle")
+
+    inst.AnimState:Show("HEAD")
+    inst.AnimState:Hide("HEAD_HAT")
+
+    inst.AnimState:OverrideSymbol("fx_wipe", "wilson_fx", "fx_wipe")
+
+    inst.AnimState:UsePointFiltering(true)
+
+    inst.AnimState:AddOverrideBuild("player_actions_roll")
+    inst.AnimState:AddOverrideBuild("player_lunge")
+    inst.AnimState:AddOverrideBuild("player_attack_leap")
+    inst.AnimState:AddOverrideBuild("player_superjump")
+    inst.AnimState:AddOverrideBuild("player_multithrust")
+    inst.AnimState:AddOverrideBuild("player_parryblock")
+
+    inst.FadeIn = function(inst, duration)
+        local r, g, b, a = inst.AnimState:GetMultColour()
+        local a_speed = (1 - a) / duration
+
+        inst.fade_in_task = inst:DoPeriodicTask(0, function()
+            a = math.min(1, a + a_speed * FRAMES)
+            inst.AnimState:SetMultColour(r, g, b, a)
+            if a >= 1 then
+                inst.fade_in_task:Cancel()
+                inst.fade_in_task = nil
+            end
+        end)
+    end
+
+    inst.FadeOut = function(inst, duration)
+        local r, g, b, a = inst.AnimState:GetMultColour()
+        local a_speed = a / duration
+
+        inst:DoPeriodicTask(0, function()
+            a = math.max(0, a - a_speed * FRAMES)
+            inst.AnimState:SetMultColour(r, g, b, a)
+        end)
+        inst:DoTaskInTime(duration, inst.Remove)
+    end
+
+    return inst
+end
 
 local function CommonFn()
     local inst = CreateEntity()
@@ -17,7 +79,7 @@ local function CommonFn()
     inst:AddTag("FX")
     inst:AddTag("NOCLICK")
 
-    inst.Transform:SetFourFaced(inst)
+    inst.Transform:SetFourFaced()
 
     inst.AnimState:SetBank("wilson")
     inst.AnimState:SetBuild("blythe")
@@ -96,4 +158,5 @@ local function NormalCloneFn()
 end
 
 
-return Prefab("blythe_clone", NormalCloneFn, assets)
+return Prefab("blythe_clone", NormalCloneFn, assets),
+    Prefab("blythe_clone_client", ClientFn, assets)

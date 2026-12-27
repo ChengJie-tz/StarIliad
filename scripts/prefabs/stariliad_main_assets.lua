@@ -105,6 +105,9 @@ local assets =
     Asset("SOUND", "sound/stariliad_sfx.fsb"),
     Asset("SOUND", "sound/stariliad_sfx_lossless.fsb"),
 
+    Asset("SOUNDPACKAGE", "sound/stariliad_sound2.fev"),
+    Asset("SOUND", "sound/stariliad_sound2.fsb"),
+
     Asset("SOUNDPACKAGE", "sound/stariliad_music.fev"),
     Asset("SOUND", "sound/stariliad_music.fsb"),
     Asset("SOUND", "sound/stariliad_music_lossless.fsb"),

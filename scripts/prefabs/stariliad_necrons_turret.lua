@@ -6,17 +6,19 @@ local assets =
     Asset("ANIM", "anim/eyeball_turret_object.zip"),
     Asset("ANIM", "anim/eyeball_turret_base.zip"),
 
+    Asset("ANIM", "anim/stariliad_necrons_turret_base.zip"),
+
     -- Asset("MINIMAP_IMAGE", "eyeball_turret"),
 }
 
 SetSharedLootTable("stariliad_necrons_turret",
     {
-        { 'thulecite',        1.00 },
-        { 'thulecite',        0.75 },
-        { 'thulecite_pieces', 1.00 },
-        { 'thulecite_pieces', 0.75 },
-        { 'thulecite_pieces', 0.50 },
-        { 'thulecite_pieces', 0.25 },
+        { "stariliad_necrons_crystal_inv", 1.00 },
+        { "stariliad_necrons_crystal_inv", 0.75 },
+        { "stariliad_necrons_iron",        1.00 },
+        { "stariliad_necrons_iron",        0.75 },
+        { "stariliad_necrons_iron",        0.50 },
+        { "stariliad_necrons_iron",        0.25 },
     }
 )
 
@@ -122,7 +124,8 @@ local function RetargetFn(inst)
 end
 
 local function shouldKeepTarget(inst, target)
-    return inst.components.combat:CanTarget(target) and inst:IsNear(target, TUNING.STARILIAD_NECRONS_TURRET_ATTACK_RANGE)
+    return inst.components.combat:CanTarget(target) and
+        (inst.sg:HasStateTag("attack") or inst:IsNear(target, TUNING.STARILIAD_NECRONS_TURRET_ATTACK_RANGE))
 end
 
 local function OnAttacked(inst, data)
@@ -226,6 +229,7 @@ local function fn()
 
     inst:AddTag("stariliad_necrons")
     inst:AddTag("structure")
+    inst:AddTag("mech")
 
     inst.AnimState:SetBank("eyeball_turret")
     inst.AnimState:SetBuild("eyeball_turret")
@@ -265,13 +269,15 @@ local function fn()
     -- inst.components.health:StartRegen(TUNING.EYETURRET_REGEN, 1)
 
     inst:AddComponent("combat")
-    inst.components.combat:SetRange(TUNING.STARILIAD_NECRONS_TURRET_ATTACK_RANGE)
+    inst.components.combat:SetRange(TUNING.STARILIAD_NECRONS_TURRET_ATTACK_RANGE,
+        TUNING.STARILIAD_NECRONS_TURRET_HIT_RANGE)
     inst.components.combat:SetDefaultDamage(TUNING.STARILIAD_NECRONS_TURRET_ATTACK_DAMAGE)
     inst.components.combat:SetAttackPeriod(TUNING.STARILIAD_NECRONS_TURRET_ATTACK_PERIOD)
     inst.components.combat:SetRetargetFunction(1, RetargetFn)
     inst.components.combat:SetKeepTargetFunction(shouldKeepTarget)
     -- inst.components.combat:SetShouldAggroFn(ShouldAggro)
     inst.components.combat.playerdamagepercent = TUNING.STARILIAD_NECRONS_TURRET_PLAYERDAMAGEPERCENT
+    inst.components.combat:SetHurtSound("dontstarve/impacts/impact_mech_med_sharp")
 
     -- inst:AddComponent("inventory")
 
@@ -327,7 +333,7 @@ local function basefn()
     inst.entity:AddNetwork()
 
     inst.AnimState:SetBank("eyeball_turret_base")
-    inst.AnimState:SetBuild("eyeball_turret_base")
+    inst.AnimState:SetBuild("stariliad_necrons_turret_base")
     inst.AnimState:PlayAnimation("idle_loop")
 
     inst:AddTag("DECOR")

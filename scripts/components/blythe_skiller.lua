@@ -48,7 +48,7 @@ function BlytheSkiller:Learn(name, is_onload)
 			data.on_learned(self.inst, is_onload)
 		end
 
-		self.inst:PushEvent("blythe_skill_learned", {
+		self.inst:PushEvent("blythe_skiller_skill_learned", {
 			name = name,
 			is_onload = is_onload
 		})

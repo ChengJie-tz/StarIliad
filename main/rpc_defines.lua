@@ -312,3 +312,15 @@ AddClientModRPCHandler("stariliad_rpc", "playsound", function(sound)
         soundemitter:PlaySound(sound)
     end
 end)
+
+AddShardModRPCHandler("stariliad_rpc", "report_boss_defeated", function(sender_shard_id, boss_prefab)
+    if TheWorld == nil or not TheWorld.ismastershard or TheWorld.shard == nil then
+        return
+    end
+
+    local state = TheWorld.shard.components.stariliad_boss_defeat_state
+    if state == nil then
+        return
+    end
+    state:ApplyDefeat(boss_prefab, sender_shard_id)
+end)

@@ -496,6 +496,30 @@ AddRoom("stariliad_necrons_tomb_room", {
 -- 	},
 -- })
 
+AddRoom("stariliad_ashley_ambush_room", {
+	colour = { r = 0, g = .9, b = 0, a = .50 },
+	value = WORLD_TILES.DECIDUOUS,
+	tags = { "ExitPiece" },
+	required_prefabs = { "stariliad_trigger_ashley_ambush" },
+	contents = {
+		countprefabs = {
+			stariliad_trigger_ashley_ambush = 1,
+		},
+		distributepercent = .4,
+		distributeprefabs = {
+			grass = .03,
+			sapling = 1,
+			twiggytree = 0.4,
+			berrybush = .1,
+			berrybush_juicy = 0.05,
+			deciduoustree = 10,
+			red_mushroom = 0.15,
+			blue_mushroom = 0.15,
+			green_mushroom = 0.15,
+			fireflies = 3,
+		},
+	},
+})
 
 -- AddTask("StarIliad_Test_Island", {
 -- 	locks = {},
@@ -640,6 +664,10 @@ AddTask("stariliad_necrons_tomb_start", {
 	room_bg = WORLD_TILES.STARILIAD_ASH,
 	colour = { r = .1, g = .1, b = .1, a = .50 },
 })
+
+AddTaskPreInit("Speak to the king", function(task)
+	task.room_choices["stariliad_ashley_ambush_room"] = 1
+end)
 
 AddTaskSetPreInit("default", function(taskset)
 	assert(taskset.set_pieces ~= nil)

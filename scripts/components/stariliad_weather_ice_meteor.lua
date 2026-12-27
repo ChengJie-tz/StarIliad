@@ -3,7 +3,7 @@ local StarIliadWeatherIceMeteor = Class(function(self, inst)
 
     -- Config
     -- self.range_peace_duration = { 240, 1530 }
-    self.range_peace_duration = { 600, 1200 }
+    self.range_peace_duration = { 1000, 1200 }
     self.range_eruption_duration = { 15, 25 }
     self.range_ash_hover_duration = { 150, 270 } -- Unused
     -- self.range_time_first_warning = { 120, 480 }
@@ -261,10 +261,12 @@ end
 function StarIliadWeatherIceMeteor:OnUpdate(dt)
     if self.init_erupting_countdown ~= nil then
         self:DoDeltaErupt(-dt)
-    else
+    elseif self.init_peace_countdown ~= nil then
         self:DoDeltaPeace(-dt)
     end
 end
+
+StarIliadWeatherIceMeteor.LongUpdate = StarIliadWeatherIceMeteor.OnUpdate
 
 function StarIliadWeatherIceMeteor:OnSave()
     local data = {}
@@ -292,6 +294,8 @@ function StarIliadWeatherIceMeteor:OnLoad(data)
     end
 end
 
+-- print(TheWorld.components.stariliad_weather_ice_meteor:GetDebugString())
+-- TheWorld.components.stariliad_weather_ice_meteor:StartErupt(20)
 function StarIliadWeatherIceMeteor:GetDebugString()
     if self.init_erupting_countdown ~= nil then
         return string.format("Erupting: %d/%d", self.erupting_countdown, self.init_erupting_countdown)

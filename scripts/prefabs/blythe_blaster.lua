@@ -204,7 +204,6 @@ local function fn()
 
     inst:AddComponent("inspectable")
 
-    -- StarIliadDebug.SetDebugInventoryImage(inst)
     inst:AddComponent("inventoryitem")
     inst.components.inventoryitem.imagename = "blythe_blaster"
     inst.components.inventoryitem.atlasname = "images/inventoryimages/blythe_blaster.xml"

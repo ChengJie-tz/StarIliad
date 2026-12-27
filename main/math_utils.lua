@@ -337,4 +337,15 @@ function StarIliadMath.SampleEllipseByArcLength(arc_table, s)
     return x, y, degree
 end
 
+-- Generate lightning points between start_pos and end_pos
+-- Params:
+--  start_pos: Vector3
+--  end_pos: Vector3
+--  num_points: number
+--  unit: float, distance between points must
+-- Return: table of Vector3, include start_pos and end_pos
+function StarIliadMath.GenerateLightningPoints(start_pos, end_pos, num_points, unit)
+
+end
+
 GLOBAL.StarIliadMath = StarIliadMath

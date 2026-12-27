@@ -547,9 +547,12 @@ local states =
                     end
                 end
 
+                -- Hide instead of remove to push music level event
+                inst:Hide()
+                inst.DynamicShadow:Enable(false)
+                inst.Physics:SetActive(false)
 
-                -- inst:Hide()
-                inst:Remove()
+                -- inst:Remove()
             end),
 
             -- TimeEvent(3, function(inst)
@@ -561,6 +564,10 @@ local states =
             --     end
             --     inst:Remove()
             -- end),
+
+            TimeEvent(53 * FRAMES, function(inst)
+                inst:Remove()
+            end),
         },
     },
 }

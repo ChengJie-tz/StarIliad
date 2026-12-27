@@ -113,6 +113,63 @@ MyAddTile("STARILIAD_ASH",
     }
 )
 
+-- MyAddTile("STARILIAD_NECRONS_METAL",
+--     "LAND",
+--     -- "OCEAN",
+--     { ground_name = "Stariliad Necrons Metal" },
+--     {
+--         -- name = "cave",
+--         name = "blocky",
+--         noise_texture = "ground_stariliad_necrons_metal",
+--         runsound = "dontstarve/movement/run_wagdock",
+--         walksound = "dontstarve/movement/walk_wagdock",
+--         snowsound = "dontstarve/movement/walk_wagdock",
+--         mudsound = "dontstarve/movement/walk_wagdock",
+--         cannotbedug = true,
+--     },
+--     {
+--         name = "map_edge",
+--         noise_texture = "mini_ground_stariliad_necrons_metal",
+--     }
+-- )
+
+-- MyAddTile("STARILIAD_NECRONS_METAL2",
+--     "LAND",
+--     { ground_name = "Stariliad Necrons Metal 2" },
+--     {
+--         -- name = "cave",
+--         name = "blocky",
+--         noise_texture = "ground_stariliad_necrons_metal2",
+--         runsound = "dontstarve/movement/run_wagdock",
+--         walksound = "dontstarve/movement/walk_wagdock",
+--         snowsound = "dontstarve/movement/walk_wagdock",
+--         mudsound = "dontstarve/movement/walk_wagdock",
+--         cannotbedug = true,
+--     },
+--     {
+--         name = "map_edge",
+--         noise_texture = "mini_ground_stariliad_necrons_metal2",
+--     }
+-- )
+
+-- MyAddTile("STARILIAD_NECRONS_METAL3",
+--     "LAND",
+--     { ground_name = "Stariliad Necrons Metal 3" },
+--     {
+--         -- name = "cave",
+--         name = "blocky",
+--         noise_texture = "ground_stariliad_necrons_metal3",
+--         runsound = "dontstarve/movement/run_wagdock",
+--         walksound = "dontstarve/movement/walk_wagdock",
+--         snowsound = "dontstarve/movement/walk_wagdock",
+--         mudsound = "dontstarve/movement/walk_wagdock",
+--         cannotbedug = true,
+--     },
+--     {
+--         name = "map_edge",
+--         noise_texture = "mini_ground_stariliad_necrons_metal",
+--     }
+-- )
 
 -- { GROUND.ASH,		
 -- { name = "cave",		

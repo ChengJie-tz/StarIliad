@@ -232,3 +232,17 @@ MyAddRecipe2("stariliad_shroom_skin_plan1",
     },
     { "REFINE", }
 )
+
+
+MyAddRecipe2("stariliad_electric_whip",
+    {
+        Ingredient("whip", 1),
+        Ingredient("lightninggoathorn", 2),
+        Ingredient("beefalowool", 1),
+    },
+    TECH.NONE,
+    {
+        builder_tag = "blythe",
+    },
+    { "CHARACTER", "WEAPON" }
+)

@@ -158,6 +158,25 @@ AddPrefabPostInit("cave", function(inst)
     -- inst.components.stariliad_layout_post_placer:AddDefine("stariliad_chozo_statue_room_sample", Vector3(0, 0, 0))
 end)
 
+AddPrefabPostInit("shard_network", function(inst)
+    inst:AddComponent("stariliad_boss_defeat_state")
+end)
+
+local _Old_Shard_OnShardConnected = Shard_OnShardConnected
+function GLOBAL.Shard_OnShardConnected(world_id, tags, world_data, shard_name, ...)
+    if _Old_Shard_OnShardConnected ~= nil then
+        _Old_Shard_OnShardConnected(world_id, tags, world_data, shard_name, ...)
+    end
+
+    if TheWorld == nil or not TheWorld.ismastershard or TheWorld.shard == nil then
+        return
+    end
+
+    local state = TheWorld.shard.components.stariliad_boss_defeat_state
+    if state ~= nil then
+        state:Resync()
+    end
+end
 
 AddPrefabPostInit("tallbirdnest", function(inst)
     if not TheWorld.ismastersim then

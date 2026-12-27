@@ -418,4 +418,36 @@ function StarIliadBasic.ForceGiveItem(inst, item)
     return inventory:GiveItem(item, nil, pos) and true or false
 end
 
+-- 记录 boss 已被击败，并同步到集群里的其他世界。boss_prefab 是预制物名。
+function StarIliadBasic.ReportBossDefeated(boss_prefab)
+    if type(boss_prefab) ~= "string" or TheWorld == nil or not TheWorld.ismastersim then
+        return
+    end
+
+    local state = TheWorld.shard ~= nil and TheWorld.shard.components.stariliad_boss_defeat_state or nil
+    if state == nil or state:IsDefeated(boss_prefab) then
+        return
+    end
+
+    if TheWorld.ismastershard then
+        state:ApplyDefeat(boss_prefab, TheShard:GetShardId())
+    else
+        SendModRPCToShard(GetShardModRPC("stariliad_rpc", "report_boss_defeated"), SHARDID.MASTER, boss_prefab)
+    end
+end
+
+function StarIliadBasic.CanPhysicsCollide(a, b)
+    if a == nil or b == nil or a == b then
+        return false
+    end
+    if a.Physics == nil or b.Physics == nil then
+        return false
+    end
+    if not a.Physics:IsActive() or not b.Physics:IsActive() then
+        return false
+    end
+    return checkbit(a.Physics:GetCollisionMask(), b.Physics:GetCollisionGroup())
+        and checkbit(b.Physics:GetCollisionMask(), a.Physics:GetCollisionGroup())
+end
+
 GLOBAL.StarIliadBasic = StarIliadBasic

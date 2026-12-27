@@ -167,7 +167,8 @@ function StarIliadOceanLandJump:ShouldUseSwimming()
         and not self.inst:HasTag("playerghost")
         and not self.inst.sg:HasStateTag("drowning")
         and not self.inst.sg:HasStateTag("floating")
-    -- and not self.inst.sg:HasStateTag("aoe")
+        and not self.inst.sg:HasStateTag("iceskating")
+        and not TheWorld.Map:IsOceanIceAtPoint(x, y, z)
 end
 
 function StarIliadOceanLandJump:OnUpdate(dt)

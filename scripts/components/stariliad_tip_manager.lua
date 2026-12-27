@@ -55,7 +55,7 @@ function StarIliadTipManager:InitListeners()
         "speed_burst",
         -- "gravity_control",
     }
-    self.inst:ListenForEvent("blythe_skill_learned", function(_, data)
+    self.inst:ListenForEvent("blythe_skiller_skill_learned", function(_, data)
         if not TUNING.STARILIAD_TIP_ENABLE then
             return
         end

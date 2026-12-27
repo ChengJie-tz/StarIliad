@@ -344,6 +344,17 @@ local STARILIAD_MUSIC = {
         "stariliad_music/music/toad_parasite_2",
     },
 
+    stariliad_boss_ashley = {
+        "",
+        "stariliad_sound2/music/ashley",
+    },
+
+    stariliad_boss_ashley_shadow = {
+        "",
+        "stariliad_sound2/music/ashley_shadow_intro",
+        "stariliad_sound2/music/ashley_shadow",
+    },
+
     -- TheFocalPoint.SoundEmitter:PlaySound("stariliad_music/music/tangled_gears2", "test")
     -- TheFocalPoint.SoundEmitter:KillSound("test")
 }
@@ -399,4 +410,35 @@ AddComponentPostInit("dynamicmusic", function(self)
     end
 
     print("Modify success !")
+end)
+
+
+local function StripRowFail(acts)
+    local has_row_fail = false
+    if acts ~= nil then
+        for i = #acts, 1, -1 do
+            if acts[i].action == ACTIONS.ROW_FAIL then
+                table.remove(acts, i)
+                has_row_fail = true
+            end
+        end
+    end
+
+    -- if has_row_fail then
+    --     table.insert(acts, 1, ACTIONS.ROW)
+    -- end
+
+    return acts
+end
+
+AddComponentPostInit("playeractionpicker", function(self)
+    local old_GetPointActions = self.GetPointActions
+    self.GetPointActions = function(self, pos, useitem, right, target)
+        return StripRowFail(old_GetPointActions(self, pos, useitem, right, target))
+    end
+
+    local old_GetEquippedItemActions = self.GetEquippedItemActions
+    self.GetEquippedItemActions = function(self, target, useitem, right)
+        return StripRowFail(old_GetEquippedItemActions(self, target, useitem, right))
+    end
 end)

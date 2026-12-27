@@ -1,6 +1,7 @@
 local ANIM_SMOKE_TEXTURE = "fx/animsmoke.tex"
 
 local REVEAL_SHADER = "shaders/vfx_particle_reveal.ksh"
+local REVEAL_WITHLIGHT_SHADER = "shaders/vfx_particle_reveal_withlight.ksh"
 
 local COLOUR_ENVELOPE_NAME_GREY = "stariliad_movement_dust_white_colourenvelope"
 
@@ -10,6 +11,7 @@ local assets =
 {
     Asset("IMAGE", ANIM_SMOKE_TEXTURE),
     Asset("SHADER", REVEAL_SHADER),
+    Asset("SHADER", REVEAL_WITHLIGHT_SHADER),
 }
 
 --------------------------------------------------------------------------
@@ -80,7 +82,7 @@ local function client_dust_common()
     local effect = inst.entity:AddVFXEffect()
     effect:InitEmitters(1)
 
-    effect:SetRenderResources(0, ANIM_SMOKE_TEXTURE, REVEAL_SHADER)
+    effect:SetRenderResources(0, ANIM_SMOKE_TEXTURE, REVEAL_WITHLIGHT_SHADER)
     effect:SetMaxNumParticles(0, 128)
     effect:SetRotationStatus(0, true)
     effect:SetMaxLifetime(0, GLOW_MAX_LIFETIME)

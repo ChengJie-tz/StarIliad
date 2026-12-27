@@ -138,6 +138,7 @@ PrefabFiles = {
     "stariliad_curse_poison",
 
     "stariliad_energy_tank",
+    "stariliad_ashley_bait_energy_tank",
 
     "stariliad_movement_dust",
 
@@ -162,6 +163,32 @@ PrefabFiles = {
     "stariliad_curse_toad_parasite_infect",
     "stariliad_wriggler_tentacle",
     "stariliad_shroom_skin_part",
+
+    "stariliad_necrons_iron",
+    "stariliad_necrons_crystal_inv",
+
+    "stariliad_electric_whip",
+    "stariliad_boss_insatiable_sea_serpent",
+    "stariliad_boss_insatiable_sea_serpent_whirlpool",
+
+    "stariliad_boss_ashley",
+    "stariliad_boss_ashley_hiding",
+    "stariliad_boss_ashley_hologram",
+    "stariliad_boss_ashley_drone",
+    "stariliad_boss_ashley_dash_tail",
+    "stariliad_boss_ashley_sword",
+    "stariliad_boss_ashley_ice_projectile",
+
+    "stariliad_lumin_kunai_projectile",
+    "stariliad_green_donut_projectile",
+
+    "stariliad_unparryable_tip",
+    "stariliad_ice_spike_tail",
+
+    "stariliad_spear_trap",
+    "stariliad_trigger_ashley_ambush",
+
+    "stariliad_ball_explode_red_fx",
 }
 
 -- See stariliad_main_assets.lua
@@ -184,6 +211,7 @@ AddMinimapAtlas("images/map_icons/blythe_ship.xml")
 AddMinimapAtlas("images/map_icons/stariliad_ice_backpack.xml")
 AddMinimapAtlas("images/map_icons/stariliad_ice_meteor.xml")
 AddMinimapAtlas("images/map_icons/stariliad_bingbong.xml")
+AddMinimapAtlas("images/map_icons/stariliad_boss_ashley.xml")
 
 --增加人物到mod人物列表的里面 性别为女性（MALE, FEMALE, ROBOT, NEUTRAL, and PLURAL）
 AddModCharacter("blythe", "FEMALE")

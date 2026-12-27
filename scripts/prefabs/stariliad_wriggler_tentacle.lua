@@ -186,6 +186,7 @@ local function fn()
     inst:AddTag("wet")
     inst:AddTag("tentacle")
     inst:AddTag("epic")
+    inst:AddTag("smallepic")
     inst:AddTag("noepicmusic")
 
     StarIliadBasic.AddTriggeredEventMusic(inst, "stariliad_boss_toad_parasite")

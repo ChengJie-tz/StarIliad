@@ -534,6 +534,9 @@ local function fn()
 
     ----------------------------------------------------------
 
+    inst:DoTaskInTime(1, function()
+        inst.components.knownlocations:RememberLocation("home", inst:GetPosition(), true)
+    end)
 
     inst:ListenForEvent("healthdelta", OnHealthDelta)
     inst:ListenForEvent("attacked", OnAttacked)
@@ -550,9 +553,11 @@ end
 
 local function break_fx_fn()
     local inst = CreateEntity()
+
     inst.entity:AddTransform()
     inst.entity:AddAnimState()
     inst.entity:AddSoundEmitter()
+    inst.entity:AddNetwork()
 
     inst.AnimState:SetBank("beetletaur_break")
     inst.AnimState:SetBuild("lavaarena_beetletaur_break")
@@ -691,7 +696,7 @@ local function explode_large_fx_fn()
 end
 
 
-
+-- c_spawn("stariliad_boss_guardian_break_fx")
 return Prefab("stariliad_boss_guardian", fn, assets),
     Prefab("stariliad_boss_guardian_break_fx", break_fx_fn, assets),
     Prefab("stariliad_boss_guardian_glitch_fx", glitch_fx_fn, assets),

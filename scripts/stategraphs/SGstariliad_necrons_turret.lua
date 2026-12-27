@@ -53,7 +53,13 @@ local states =
 
         timeline =
         {
-            TimeEvent(17 * FRAMES, function(inst) inst.SoundEmitter:PlaySound("dontstarve/creatures/eyeballturret/pop") end)
+            TimeEvent(14 * FRAMES, function(inst)
+                inst.SoundEmitter:PlaySound("dontstarve/common/blackpowder_explo")
+            end),
+
+            TimeEvent(17 * FRAMES, function(inst)
+                inst.SoundEmitter:PlaySound("dontstarve/creatures/eyeballturret/pop")
+            end)
         },
     },
 
@@ -93,13 +99,33 @@ local states =
                     -- inst:LaunchProjectile(target)
                     local target_pos = target:GetPosition()
                     local aim_pos = target:GetPosition()
-                    if target:HasTag("character") then
-                        aim_pos.y = aim_pos.y + 1.5
-                    elseif target:HasTag("smallcreature") then
-                        aim_pos.y = aim_pos.y + 0.5
-                    elseif target:HasTag("largecreature") then
-                        aim_pos.y = aim_pos.y + 1.7
+                    local hit_range = inst.components.combat:GetHitRange()
+
+                    if inst:IsNear(target, hit_range) then
+                        if target:HasTag("character") then
+                            aim_pos.y = aim_pos.y + 1.5
+                        elseif target:HasTag("smallcreature") then
+                            aim_pos.y = aim_pos.y + 0.5
+                        elseif target:HasTag("largecreature") then
+                            aim_pos.y = aim_pos.y + 1.7
+                        end
+                    else
+                        local offset = Vector3FromTheta(math.random() * TWOPI, GetRandomMinMax(0, 3))
+                        local delta_pos = target:GetPosition() - inst:GetPosition()
+
+                        if delta_pos:Length() > hit_range then
+                            delta_pos = delta_pos:GetNormalized() * hit_range
+                        end
+
+                        aim_pos = inst:GetPosition() + delta_pos + offset
+                        target_pos = aim_pos
+
+                        if TheWorld.Map:IsPassableAtPoint(aim_pos.x, aim_pos.y, aim_pos.z, false, false) then
+                            local fx = SpawnAt("stariliad_space_pirate_probe_burntground", aim_pos)
+                            fx.AnimState:SetMultColour(1, 1, 1, 1)
+                        end
                     end
+
                     inst:LaunchLaserServer(aim_pos)
                     inst:DoDamage(target_pos)
                 end

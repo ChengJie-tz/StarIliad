@@ -109,8 +109,18 @@ function BlytheSkillParry:OnStopParry()
     self.inst.components.combat.redirectdamagefn = nil
 end
 
+function BlytheSkillParry:IsUnparryable(attacker, weapon)
+    return attacker:HasTag("stariliad_unparryable")
+        or (attacker.sg and attacker.sg:HasStateTag("stariliad_unparryable"))
+        or (weapon and weapon:HasTag("stariliad_unparryable"))
+end
+
 function BlytheSkillParry:CanParryDamage(attacker, damage, weapon, stimuli, spdamage)
     if not attacker then
+        return
+    end
+
+    if self:IsUnparryable(attacker, weapon) then
         return
     end
 
@@ -201,6 +211,8 @@ function BlytheSkillParry:OnAttackedWhileParrying(data)
         if StarIliadBasic.IsWorthyEnemy(self.inst, attacker) then
             attacker:AddDebuff("stariliad_debuff_be_parried", "stariliad_debuff_be_parried", { owner = self.inst })
         end
+
+        self.inst:PushEvent("blythe_skill_parry_attacked", { attacker = attacker, weapon = weapon })
     end
 end
 

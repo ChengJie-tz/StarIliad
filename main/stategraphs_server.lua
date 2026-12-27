@@ -12,6 +12,8 @@ AddStategraphPostInit("wilson", function(sg)
             if weapon.prefab == "blythe_blaster" then
                 local proj_data = weapon.components.stariliad_pistol:GetProjectileData()
                 return proj_data.attack_sg
+            elseif weapon.prefab == "stariliad_electric_whip" then
+                return "stariliad_attack_electric_whip"
             end
         end
 
@@ -35,6 +37,14 @@ AddStategraphPostInit("wilson", function(sg)
     end
 end)
 
+-- row fail
+-- AddStategraphPostInit("wilson", function(sg)
+--     local old_ROW_FAIL = sg.actionhandlers[ACTIONS.ROW_FAIL].deststate
+--     local old_ROW = sg.actionhandlers[ACTIONS.ROW].deststate
+--     sg.actionhandlers[ACTIONS.ROW_FAIL].deststate = function(...)
+--         return old_ROW(...)
+--     end
+-- end)
 
 
 -- castaoe
@@ -67,6 +77,23 @@ end)
 --         return old_rets
 --     end
 -- end)
+AddStategraphPostInit("wilson", function(sg)
+    local old_CASTAOE = sg.actionhandlers[ACTIONS.CASTAOE].deststate
+    sg.actionhandlers[ACTIONS.CASTAOE].deststate = function(inst, action)
+        local old_rets = old_CASTAOE(inst, action)
+        local weapon = inst.components.combat:GetWeapon()
+        if old_rets ~= nil
+            and weapon ~= nil
+            and not (inst.components.rider and inst.components.rider:IsRiding()) then
+            if weapon.prefab == "stariliad_boss_ashley_sword" then
+                return "stariliad_boss_ashley_sword_skill"
+            end
+        end
+
+        return old_rets
+    end
+end)
+
 
 -- locomote
 AddStategraphPostInit("wilson", function(sg)
@@ -147,7 +174,12 @@ AddStategraphPostInit("wilson", function(sg)
 
     sg.events["knockback"].fn = function(inst, data, ...)
         if inst.sg.currentstate.name == "blythe_parry" then
-            inst.sg:GoToState("knockbacklanded", data)
+            if inst.components.blythe_skill_parry and not inst.components.blythe_skill_parry:IsUnparryable(data.knocker, nil) then
+                inst.sg:GoToState("knockbacklanded", data)
+            else
+                inst.sg:GoToState("knockback", data)
+            end
+
             return
         end
 
@@ -1269,6 +1301,155 @@ AddStategraphState("wilson",
     }
 )
 
+AddStategraphState("wilson",
+    State {
+        name = "stariliad_attack_electric_whip",
+        tags = { "attack", "notalking", "abouttoattack", "autopredict" },
+
+        onenter = function(inst)
+            if inst.components.combat:InCooldown() then
+                inst.sg:RemoveStateTag("abouttoattack")
+                inst:ClearBufferedAction()
+                inst.sg:GoToState("idle", true)
+                return
+            end
+            if inst.sg.laststate == inst.sg.currentstate then
+                inst.sg.statemem.chained = true
+            end
+
+            local buffaction = inst:GetBufferedAction()
+            local target = buffaction ~= nil and buffaction.target or nil
+            local equip = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+            inst.components.combat:SetTarget(target)
+            inst.components.combat:StartAttack()
+            inst.components.locomotor:Stop()
+            local cooldown = inst.components.combat.min_attack_period
+
+            if equip ~= nil and equip:HasTag("stariliad_electric_whip") then
+                inst.AnimState:PlayAnimation("whip_pre")
+                inst.AnimState:PushAnimation("whip", false)
+                inst.sg.statemem.iswhip = true
+                -- inst.SoundEmitter:PlaySound("dontstarve/common/whip_pre", nil, nil, true)
+                -- inst.SoundEmitter:PlaySound("stariliad_sfx/prefabs/electric_whip/weapon_electricwhip_release1", nil, nil,
+                --     true)
+                inst.SoundEmitter:PlaySound("dontstarve/wilson/attack_whoosh", nil, nil, true)
+
+                cooldown = math.max(cooldown, 17 * FRAMES)
+            else
+                inst.sg:GoToState("idle", true)
+                return
+            end
+
+            inst.sg:SetTimeout(cooldown)
+
+            if target ~= nil then
+                inst.components.combat:BattleCry()
+                if target:IsValid() then
+                    inst:FacePoint(target:GetPosition())
+                    inst.sg.statemem.attacktarget = target
+                    inst.sg.statemem.retarget = target
+                end
+            end
+        end,
+
+        timeline =
+        {
+            TimeEvent(3 * FRAMES, function(inst)
+                inst.SoundEmitter:PlaySound(
+                    "stariliad_sound2/sfx/prefabs/stariliad_electric_whip/weapon_whipelec_release", nil,
+                    nil,
+                    true)
+            end),
+
+            TimeEvent(10 * FRAMES, function(inst)
+                inst.sg.statemem.recoilstate = "attack_recoil"
+                inst:PerformBufferedAction()
+                inst.sg:RemoveStateTag("abouttoattack")
+            end),
+        },
+
+        ontimeout = function(inst)
+            inst.sg:RemoveStateTag("attack")
+            inst.sg:AddStateTag("idle")
+        end,
+
+        events =
+        {
+            EventHandler("equip", function(inst) inst.sg:GoToState("idle") end),
+            EventHandler("unequip", function(inst) inst.sg:GoToState("idle") end),
+            EventHandler("animqueueover", function(inst)
+                if inst.AnimState:AnimDone() then
+                    inst.sg:GoToState("idle")
+                end
+            end),
+        },
+
+        onexit = function(inst)
+            if inst.sg.statemem.predictedfacing then
+                inst.Transform:ClearPredictedFacingModel()
+            end
+            inst.components.combat:SetTarget(nil)
+            if inst.sg:HasStateTag("abouttoattack") then
+                inst.components.combat:CancelAttack()
+            end
+        end,
+    }
+)
+
+AddStategraphState("wilson",
+    State {
+        name = "stariliad_boss_ashley_sword_skill",
+        tags = { "aoe", "doing", "busy", "nointerrupt", "nomorph", "nopredict" },
+
+        onenter = function(inst)
+            inst.components.locomotor:Stop()
+
+            inst:PushEvent("stariliad_weapon_skill_start")
+
+            inst.AnimState:PlayAnimation("lunge_pre")
+            inst.AnimState:PushAnimation("lunge_lag", true)
+
+            local bufferedaction = inst:GetBufferedAction()
+            if bufferedaction then
+                local pos = bufferedaction:GetActionPoint()
+                if pos then
+                    inst:ForceFacePoint(pos)
+                end
+            end
+
+            inst.sg:SetTimeout(15 * FRAMES)
+        end,
+
+        ontimeout = function(inst)
+            inst.AnimState:PlayAnimation("lunge_pst")
+            inst.SoundEmitter:PlaySound("dontstarve/wilson/attack_icestaff")
+            -- inst.SoundEmitter:PlaySound("dontstarve/common/freezecreature")
+
+            inst:PerformBufferedAction()
+        end,
+
+        timeline = {
+            TimeEvent(4 * FRAMES, function(inst)
+                inst.SoundEmitter:PlaySound("dontstarve/common/twirl")
+            end),
+        },
+
+        events =
+        {
+            EventHandler("animover", function(inst)
+                if inst.AnimState:AnimDone() then
+                    if inst.AnimState:IsCurrentAnimation("lunge_pst") then
+                        inst.sg:GoToState("idle", true)
+                    end
+                end
+            end),
+        },
+
+        onexit = function(inst)
+            inst:PushEvent("stariliad_weapon_skill_stop")
+        end,
+    }
+)
 --------------------------------------------------------------------
 
 local FREEZE_COLOUR_2 = { 82 / 255, 115 / 255, 124 / 255, 1 }

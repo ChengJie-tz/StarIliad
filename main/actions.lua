@@ -314,6 +314,26 @@ ACTIONS.SOAKIN.fn = function(act, ...)
 end
 
 ----------------------------------------------------------------------------------------------------
+AddAction("STARILIAD_PICK_BAIT", "STARILIAD_PICK_BAIT", function(act)
+    local target = act.target
+    if target and target:IsValid() and target.components.stariliad_ashley_bait then
+        return target.components.stariliad_ashley_bait:Pick(act.doer)
+    end
+    return false
+end)
+
+ACTIONS.STARILIAD_PICK_BAIT.mount_valid = true
+
+AddComponentAction("SCENE", "stariliad_ashley_bait", function(inst, doer, actions, right)
+    if not right then
+        table.insert(actions, ACTIONS.STARILIAD_PICK_BAIT)
+    end
+end)
+
+AddStategraphActionHandler("wilson", ActionHandler(ACTIONS.STARILIAD_PICK_BAIT, "doshortaction"))
+AddStategraphActionHandler("wilson_client", ActionHandler(ACTIONS.STARILIAD_PICK_BAIT, "doshortaction"))
+
+----------------------------------------------------------------------------------------------------
 AddAction("STARILIAD_PLACE_BOMB", "STARILIAD_PLACE_BOMB", function(act)
     local bomb = SpawnAt("stariliad_hulk_bomb_placed", act:GetActionPoint())
     bomb.sg:GoToState("land")
@@ -325,3 +345,10 @@ AddAction("STARILIAD_PLACE_BOMB", "STARILIAD_PLACE_BOMB", function(act)
 
     return true
 end)
+----------------------------------------------------------------------------------------------------
+
+-- ACTIONS.ROW_FAIL.fn = function(...)
+--     return true
+-- end
+
+-- ACTIONS.ROW_FAIL.fn = ACTIONS.ROW.fn

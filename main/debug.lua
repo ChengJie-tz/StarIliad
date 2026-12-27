@@ -132,6 +132,7 @@ end
 -- si_tile(WORLD_TILES.STARILIAD_ICE_GROUND)
 -- si_tile(WORLD_TILES.STARILIAD_MAGMA)
 -- si_tile(WORLD_TILES.STARILIAD_ASH)
+-- si_tile(WORLD_TILES.STARILIAD_NECRONS_METAL)
 function GLOBAL.si_tile(tile, x, y, z)
     if x == nil or y == nil or z == nil then
         x, y, z = ConsoleWorldPosition():Get()
@@ -195,5 +196,43 @@ end
 --         end
 --     end
 -- end
+
+-- function GLOBAL.si_serpent_body(exit_pos, num_segments)
+--     local x, y, z = ConsoleWorldPosition():Get()
+--     local pos = Vector3(x, y, z)
+--     exit_pos = exit_pos or (pos + Vector3(6, 0, 0))
+
+--     SpawnAt("stariliad_boss_insatiable_sea_serpent_body_entrance", pos):SetUp(exit_pos, num_segments)
+-- end
+
+function GLOBAL.si_serpent_body(dist, num_segments)
+    local x, y, z = ConsoleWorldPosition():Get()
+    local pos = Vector3(x, y, z)
+    local exit_pos = (pos + Vector3(dist, 0, 0))
+
+    SpawnAt("stariliad_boss_insatiable_sea_serpent_body_entrance", pos):SetUp(exit_pos, num_segments)
+end
+
+-- si_projectile("stariliad_boss_ashley_ice_projectile")
+function GLOBAL.si_projectile(projectile)
+    local x, y, z = ConsoleWorldPosition():Get()
+    local pos = Vector3(x, y, z)
+
+    local proj = SpawnAt(projectile, ThePlayer)
+    if proj.components.complexprojectile then
+        proj.components.complexprojectile:Launch(pos, ThePlayer)
+    elseif proj.components.projectile then
+        local target = TheInput:GetWorldEntityUnderMouse()
+        if target and target:IsValid() then
+            proj.components.projectile:Throw(ThePlayer, target, ThePlayer)
+        else
+            print("No target to throw")
+            proj:Remove()
+        end
+    else
+        print("No projectile component")
+        proj:Remove()
+    end
+end
 
 GLOBAL.StarIliadDebug = StarIliadDebug

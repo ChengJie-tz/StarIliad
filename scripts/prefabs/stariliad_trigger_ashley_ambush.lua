@@ -113,6 +113,8 @@ local function TriggerAmbush(inst, picker)
         hiding:Remove()
 
         local ashley = SpawnAt("stariliad_boss_ashley", Vector3(x, y, z))
+        inst.components.entitytracker:TrackEntity("ashley", ashley)
+
         ashley.sg:GoToState("intro_1", { target = picker })
     end)
 end
@@ -153,6 +155,36 @@ local function OnInitiate(inst)
     SetupAmbush(inst)
 end
 
+-- local function GetAshleyHiding(inst)
+--     return inst.components.entitytracker:GetEntity("ashley_hiding")
+-- end
+
+-- local function GetAshley(inst)
+--     return inst.components.entitytracker:GetEntity("ashley")
+-- end
+
+local function HasPlayerNearAshley(inst)
+    local ashley = inst.components.entitytracker:GetEntity("ashley_hiding")
+        or inst.components.entitytracker:GetEntity("ashley")
+    if not ashley then
+        return false
+    end
+
+    return FindClosestPlayerToInst(ashley, 40) ~= nil
+end
+
+local function RemoveAshley(inst)
+    local ashley = inst.components.entitytracker:GetEntity("ashley")
+    if ashley and ashley:IsValid() then
+        ashley:Remove()
+    end
+
+    local hiding = inst.components.entitytracker:GetEntity("ashley_hiding")
+    if hiding and hiding:IsValid() then
+        hiding:Remove()
+    end
+end
+
 local function fn()
     local inst = CreateEntity()
 
@@ -172,6 +204,13 @@ local function fn()
     inst:AddComponent("stariliad_trigger")
     inst.components.stariliad_trigger:SetOnInitiateFn(OnInitiate)
     inst.components.stariliad_trigger:SetOnLoadFn(SetupAmbush)
+
+    -- inst.GetAshleyHiding = GetAshleyHiding
+    -- inst.GetAshley = GetAshley
+    inst.HasPlayerNearAshley = HasPlayerNearAshley
+    inst.RemoveAshley = RemoveAshley
+
+    TheWorld.stariliad_trigger_ashley_ambush = inst
 
     return inst
 end

@@ -124,6 +124,13 @@ local function CanPlaceBomb(inst)
         return false
     end
 
+    local pirates = TheSim:FindEntities(x, y, z, 6, { "stariliad_space_pirate" }, { "INLIMBO" })
+    for _, v in pairs(pirates) do
+        if v.prefab == "stariliad_space_pirate_solider_lv1" and v.sg and v.sg:HasStateTag("pickup") then
+            return false
+        end
+    end
+
     return not inst.components.health:IsDead()
         and inst.components.combat:InCooldown()
         and not inst.sg:HasStateTag("busy")

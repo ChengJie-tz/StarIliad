@@ -420,7 +420,7 @@ CommonStates.AddSimpleState(states,
 )
 CommonStates.AddFrozenStates(states)
 
-CommonStates.AddSimpleActionState(states, "pickup", "pig_pickup", 10 * FRAMES, { "busy" })
+CommonStates.AddSimpleActionState(states, "pickup", "pig_pickup", 10 * FRAMES, { "busy", "pickup" })
 CommonStates.AddSimpleActionState(states, "gohome", "pig_pickup", 4 * FRAMES, { "busy" })
 
 CommonStates.AddHopStates(states, false, { pre = "run_pre", loop = "run_loop", pst = "run_pst" })

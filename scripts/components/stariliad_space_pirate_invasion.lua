@@ -39,9 +39,13 @@ local StarIliadSpacePirateInvasion = Class(Class, function(self, inst)
     self.pirate_lv3_score_cost = 5
     self.pirate_lv3_occur_percent = 0.3
 
+    self.ashley_score_cost = 8
+    self.ashley_occur_percent = 0.1
+
     -- Data
     self.invasion_countdown = nil
     self.warning_threshold = nil
+    self.ashley = nil
 
     self.inst:DoTaskInTime(1, function()
         if #AllPlayers > 0 then
@@ -120,7 +124,7 @@ function StarIliadSpacePirateInvasion:ReleaseWarning()
     end
 end
 
-function StarIliadSpacePirateInvasion:RollPirateDefine()
+function StarIliadSpacePirateInvasion:RollPirateDefine(player)
     local mean_survival_days = self:GetMeanSurvivalDays()
     if mean_survival_days <= 0 then
         print("RollPirateDefine failed: mean_survival_days <= 0")
@@ -140,6 +144,32 @@ function StarIliadSpacePirateInvasion:RollPirateDefine()
     end
 
     local defines = {}
+
+    -- Try spawn ashley
+    if player.prefab == "blythe"
+        and not TheWorld.shard.components.stariliad_boss_defeat_state:IsDefeated("stariliad_boss_ashley")
+        and not (self.ashley
+            and self.ashley:IsValid())
+        and not (TheWorld.stariliad_trigger_ashley_ambush
+            and TheWorld.stariliad_trigger_ashley_ambush:IsValid()
+            and TheWorld.stariliad_trigger_ashley_ambush:HasPlayerNearAshley()) then
+        -- while score >= self.ashley_score_cost do
+        --     if math.random() > self.ashley_occur_percent then
+        --         break
+        --     end
+
+        --     if defines.stariliad_boss_ashley == nil then
+        --         defines.stariliad_boss_ashley = 0
+        --     end
+        --     defines.stariliad_boss_ashley = defines.stariliad_boss_ashley + 1
+        --     score = score - self.ashley_score_cost
+        -- end
+
+        if score >= self.ashley_score_cost and math.random() <= self.ashley_occur_percent then
+            defines.stariliad_boss_ashley = 1
+            score = score - self.ashley_score_cost
+        end
+    end
 
     while score >= self.pirate_lv3_score_cost do
         if math.random() > self.pirate_lv3_occur_percent then
@@ -179,12 +209,28 @@ function StarIliadSpacePirateInvasion:SpawnPiratesForPlayer(player, pirate_defin
     for prefab, count in pairs(pirate_defines) do
         for i = 1, count do
             -- FindWalkableOffset(position, start_angle, radius, attempts, check_los, ignore_walls, customcheckfn, allow_water, allow_boats)
-            local offset = FindWalkableOffset(pos, math.random() * TWOPI, math.random(25, 40), 8, nil, nil, nil, false,
-                false)
+
+            -- local allow_water = (prefab == "stariliad_boss_ashley")
+            -- local allow_boats = (prefab == "stariliad_boss_ashley")
+            local allow_water = false
+            local allow_boats = false
+            if prefab == "stariliad_boss_ashley" then
+                allow_water = true
+                allow_boats = true
+            end
+
+            local offset = FindWalkableOffset(pos, math.random() * TWOPI, math.random(25, 40), 8, nil, nil, nil,
+                allow_water, allow_boats)
             if offset then
                 local pirate = SpawnAt(prefab, pos, nil, offset)
                 if pirate.components.combat then
                     pirate.components.combat:SetTarget(player)
+                end
+                if prefab == "stariliad_boss_ashley" then
+                    self.ashley = pirate
+                    if TheWorld.stariliad_trigger_ashley_ambush and TheWorld.stariliad_trigger_ashley_ambush:IsValid() then
+                        TheWorld.stariliad_trigger_ashley_ambush:RemoveAshley()
+                    end
                 end
             end
         end
@@ -192,10 +238,19 @@ function StarIliadSpacePirateInvasion:SpawnPiratesForPlayer(player, pirate_defin
 end
 
 function StarIliadSpacePirateInvasion:OnSave()
-    return {
+    local data = {
         invasion_countdown = self.invasion_countdown,
         warning_threshold = self.warning_threshold,
     }
+    local references = {}
+
+
+    if self.ashley ~= nil and self.ashley:IsValid() then
+        data.ashley = self.ashley.GUID
+        table.insert(references, self.ashley.GUID)
+    end
+
+    return data, references
 end
 
 function StarIliadSpacePirateInvasion:OnLoad(data)
@@ -205,6 +260,17 @@ function StarIliadSpacePirateInvasion:OnLoad(data)
         end
         if data.warning_threshold ~= nil then
             self.warning_threshold = data.warning_threshold
+        end
+    end
+end
+
+function StarIliadSpacePirateInvasion:LoadPostPass(newents, savedata)
+    if savedata ~= nil then
+        if savedata.ashley ~= nil then
+            local new_ent = newents[savedata.ashley]
+            if new_ent ~= nil then
+                self.ashley = new_ent.entity
+            end
         end
     end
 end
@@ -287,7 +353,7 @@ function StarIliadSpacePirateInvasion:OnUpdate(dt)
 
         local center_players = self:CollectCenterPlayers()
         for _, v in pairs(center_players) do
-            local pirate_defines = self:RollPirateDefine()
+            local pirate_defines = self:RollPirateDefine(v)
             if pirate_defines ~= nil then
                 print("Spawn pirate for", v)
                 dumptable(pirate_defines)
@@ -321,7 +387,10 @@ function StarIliadSpacePirateInvasion:GetDebugString()
     local warning_threshold_str = type(self.warning_threshold) == "number" and
         string.format("%d", self.warning_threshold) or tostring(self.warning_threshold)
 
-    return string.format("invasion_countdown: %s, warning_threshold: %s", invasion_countdown_str, warning_threshold_str)
+    return string.format("invasion_countdown: %s, warning_threshold: %s, ashley: %s",
+        invasion_countdown_str,
+        warning_threshold_str,
+        tostring(self.ashley))
 end
 
 return StarIliadSpacePirateInvasion

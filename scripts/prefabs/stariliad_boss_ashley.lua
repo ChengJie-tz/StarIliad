@@ -215,7 +215,7 @@ local function RetargetFn(inst)
 end
 
 local function KeepTargetFn(inst, target)
-    return inst.components.combat:CanTarget(target)
+    return inst.components.combat:CanTarget(target) and inst:IsNear(target, 50)
 end
 
 local function OnAttacked(inst, data)
@@ -227,12 +227,44 @@ local function OnAttacked(inst, data)
     end
 end
 
+local function OnEntitySleep(inst)
+    if inst.components.health:IsDead()
+        or (inst.sg ~= nil and inst.sg:HasStateTag("defeated"))
+        or FindClosestPlayerToInst(inst, 40) ~= nil then
+        return
+    end
+
+    print(inst, "remove because is entity sleep!")
+
+    inst:Remove()
+end
+
 local function OnEnterCombat(inst, new_target)
     inst:SetMusicLevel(2)
+
+    if inst.exit_combat_try_leave_task then
+        inst.exit_combat_try_leave_task:Cancel()
+        inst.exit_combat_try_leave_task = nil
+    end
 end
 
 local function OnExitCombat(inst, last_target)
     inst:SetMusicLevel(1)
+
+    if inst.exit_combat_try_leave_task then
+        inst.exit_combat_try_leave_task:Cancel()
+    end
+    inst.exit_combat_try_leave_task = inst:DoPeriodicTask(5, function()
+        if inst.components.health:IsDead()
+            or (inst.sg ~= nil and inst.sg:HasStateTag("defeated"))
+            or FindClosestPlayerToInst(inst, 40) ~= nil then
+            return
+        end
+
+        print(inst, "remove because not in combat and no player nearby!")
+
+        inst:Remove()
+    end)
 end
 
 local function CalcSanityAura(inst, observer)
@@ -441,6 +473,7 @@ local function fn()
     end
 
     inst:ListenForEvent("attacked", OnAttacked)
+    inst:ListenForEvent("entitysleep", OnEntitySleep)
 
 
     return inst

@@ -18,6 +18,7 @@ local function LaunchProjectile(inst, pos)
     inst.SoundEmitter:PlaySound("stariliad_sound2/sfx/prefabs/common/mega_shot")
 
     local proj = SpawnAt("stariliad_green_donut_projectile", inst)
+    table.insert(proj.no_tags, "stariliad_space_pirate")
     proj.components.complexprojectile:Launch(pos, inst)
 
     -- local rotation = inst.Transform:GetRotation()

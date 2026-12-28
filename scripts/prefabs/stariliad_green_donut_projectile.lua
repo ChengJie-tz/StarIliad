@@ -198,7 +198,7 @@ local function OnUpdate(inst)
 
     local x, y, z = inst.Transform:GetWorldPosition()
 
-    local ents = TheSim:FindEntities(x, y, z, 3, { "_combat", "_health" }, { "INLIMBO" })
+    local ents = TheSim:FindEntities(x, y, z, 3, { "_combat", "_health" }, inst.no_tags)
     for k, v in pairs(ents) do
         if attacker
             and attacker:IsValid()
@@ -259,6 +259,7 @@ local function fn()
     inst.persists = false
 
     inst.victims = {}
+    inst.no_tags = { "INLIMBO" }
 
     inst:AddComponent("weapon")
     inst.components.weapon:SetDamage(1)

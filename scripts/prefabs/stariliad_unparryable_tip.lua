@@ -180,7 +180,9 @@ local function CreateAnim()
     inst:AddTag("FX")
     inst:AddTag("NOCLICK")
 
-    inst:AddComponent("updatelooper")
+    -- inst:AddComponent("updatelooper")
+
+    inst:AddComponent("stariliad_colour_scale_envelope")
 
     --[[Non-networked entity]]
     inst.entity:SetCanSleep(false)
@@ -190,7 +192,12 @@ local function CreateAnim()
     inst._head_color = 1
     inst._head_scale = 1
 
-    inst:Hide()
+
+    inst:ListenForEvent("stariliad_colour_scale_envelope_update_all_stop", function()
+        inst:Remove()
+    end)
+
+    -- inst:Hide()
 
     return inst
 end
@@ -216,8 +223,16 @@ local function OnAligned(inst)
     inst._anim1.AnimState:HideSymbol("outer")
     target:AddChild(inst._anim1)
     inst._anim1.Follower:FollowSymbol(target.GUID, symbol, offset_x, offset_y, offset_z)
-    inst._anim1.components.updatelooper:AddOnUpdateFn(OnUpdateWrapper(ANIM1_MAX_TIME, ANIM1_COLOUR_ENVELOPE,
-        ANIM1_SCALE_ENVELOPE))
+    inst._anim1.components.stariliad_colour_scale_envelope:DefineMultColourEnvelope("multcolour", ANIM1_COLOUR_ENVELOPE,
+        ANIM1_MAX_TIME)
+    inst._anim1.components.stariliad_colour_scale_envelope:DefineScaleEnvelope("scale", ANIM1_SCALE_ENVELOPE,
+        ANIM1_MAX_TIME)
+    inst._anim1.components.stariliad_colour_scale_envelope:StartUpdating()
+
+
+
+    -- inst._anim1.components.updatelooper:AddOnUpdateFn(OnUpdateWrapper(ANIM1_MAX_TIME, ANIM1_COLOUR_ENVELOPE,
+    --     ANIM1_SCALE_ENVELOPE))
     -- inst._anim1:DoTaskInTime(fade_t1, function()
     --     inst._anim1.components.updatelooper:RemoveOnUpdateFn(fadein_fn1)
     -- end)
@@ -229,8 +244,14 @@ local function OnAligned(inst)
     inst._anim2.AnimState:HideSymbol("inner")
     target:AddChild(inst._anim2)
     inst._anim2.Follower:FollowSymbol(target.GUID, symbol, offset_x, offset_y, offset_z)
-    inst._anim2.components.updatelooper:AddOnUpdateFn(OnUpdateWrapper(ANIM2_MAX_TIME, ANIM2_COLOUR_ENVELOPE,
-        ANIM2_SCALE_ENVELOPE))
+    inst._anim2.components.stariliad_colour_scale_envelope:DefineMultColourEnvelope("multcolour", ANIM2_COLOUR_ENVELOPE,
+        ANIM2_MAX_TIME)
+    inst._anim2.components.stariliad_colour_scale_envelope:DefineScaleEnvelope("scale", ANIM2_SCALE_ENVELOPE,
+        ANIM2_MAX_TIME)
+    inst._anim2.components.stariliad_colour_scale_envelope:StartUpdating()
+
+    -- inst._anim2.components.updatelooper:AddOnUpdateFn(OnUpdateWrapper(ANIM2_MAX_TIME, ANIM2_COLOUR_ENVELOPE,
+    --     ANIM2_SCALE_ENVELOPE))
     -- inst._anim2:DoTaskInTime(fade_t2, function()
     --     inst._anim2.components.updatelooper:RemoveOnUpdateFn(fadein_fn2)
     --     inst._anim2._start_time = GetTime()

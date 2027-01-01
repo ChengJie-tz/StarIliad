@@ -231,6 +231,7 @@ function StarIliadSpacePirateInvasion:SpawnPiratesForPlayer(player, pirate_defin
                     if TheWorld.stariliad_trigger_ashley_ambush and TheWorld.stariliad_trigger_ashley_ambush:IsValid() then
                         TheWorld.stariliad_trigger_ashley_ambush:RemoveAshley()
                     end
+                    pirate.components.knownlocations:RememberLocation("home", pos)
                 end
             end
         end

@@ -135,4 +135,5 @@ end
 
 -- dumptable(TheWorld.shard.components.stariliad_boss_defeat_state.records)
 -- TheWorld.shard.components.stariliad_boss_defeat_state:PrintRecords()
+-- print(TheWorld.shard.components.stariliad_boss_defeat_state:IsDefeated("stariliad_boss_ashley"))
 return StarIliadBossDefeatState

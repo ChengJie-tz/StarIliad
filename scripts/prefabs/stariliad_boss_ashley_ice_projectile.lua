@@ -33,6 +33,10 @@ local function anim_fn()
     return inst
 end
 
+local function OnLaunch(inst)
+    inst:Hide()
+end
+
 local function OnHit(inst, attacker, target)
     local x, y, z = inst.Transform:GetWorldPosition()
 
@@ -157,6 +161,7 @@ local function fn()
 
     inst:AddComponent("complexprojectile")
     inst.components.complexprojectile:SetHorizontalSpeed(40)
+    inst.components.complexprojectile:SetOnLaunch(OnLaunch)
     inst.components.complexprojectile:SetOnHit(OnHit)
     inst.components.complexprojectile.onupdatefn = OnUpdate
 

@@ -1432,6 +1432,11 @@ AddStategraphState("wilson",
             TimeEvent(4 * FRAMES, function(inst)
                 inst.SoundEmitter:PlaySound("dontstarve/common/twirl")
             end),
+
+            TimeEvent(18 * FRAMES, function(inst)
+                inst:PushEvent("stariliad_weapon_skill_stop")
+                inst.sg.statemem.event_pushed = true
+            end),
         },
 
         events =
@@ -1446,7 +1451,9 @@ AddStategraphState("wilson",
         },
 
         onexit = function(inst)
-            inst:PushEvent("stariliad_weapon_skill_stop")
+            if not inst.sg.statemem.event_pushed then
+                inst:PushEvent("stariliad_weapon_skill_stop")
+            end
         end,
     }
 )
